@@ -6,7 +6,7 @@ using UnityEngine;
 namespace RiseOn.Propositions {
     [Serializable, TypeRegistryItem("At Least")]
     public class ConnectiveAtLeast : IConnective {
-        [SerializeField, Min(0)]
+        [SerializeField, MinValue(0)]
         private int count = 1;
 
         public bool Evaluate(IReadOnlyList<IProposition> operands) {

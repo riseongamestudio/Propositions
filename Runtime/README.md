@@ -1,62 +1,39 @@
-# Lớp nền và luật khi mở rộng
+# Tích hợp và mở rộng mệnh đề
 
 [← RiseOn.Propositions](../README.md)
 
-## Lớp nền
+## Chọn cách lưu
 
-| Lớp | Việc |
-|---|---|
-| `IProposition` | Chỉ có `bool Evaluate()` |
-| `Proposition` | Base cho mệnh đề lưu inline (`[Serializable]`, dùng qua `[SerializeReference]`) |
-
-Field nhận một mệnh đề: `[SerializeReference] IProposition`. `SerRef<IProposition>` chỉ
-cần khi mệnh đề nằm ở chỗ không gắn được attribute, như tham số kiểu của một container.
-Nhận nhiều: `ListSerRef<IProposition>`, không dùng
-`[SerializeReference] List<IProposition>` (lý do ở
-[SerRef](https://github.com/riseongamestudio/Serializables/blob/v1.0.0/Runtime/SerRef/README.md#vì-sao-dùng-listserreft)).
+Người viết component nhận một mệnh đề dùng `[SerializeReference] IProposition`.
+Người nhận nhiều mệnh đề dùng `ListSerRef<IProposition>` để từng phần tử có ô chọn
+type riêng; xem [lý do dùng ListSerRef](https://github.com/riseongamestudio/Serializables/blob/main/Runtime/SerRef/README.md#vì-sao-dùng-listserreft).
+Người cần bọc một mệnh đề ở vị trí không gắn được attribute, như tham số kiểu của
+container, dùng `SerRef<IProposition>`.
 
 ## Mở rộng
 
-- **Mệnh đề lá**: kế thừa `Proposition`, gắn `[Serializable]` và
-  `[TypeRegistryItem("Tên")]` cho nhãn gọn trong ô chọn type.
-- **Phép nối**: cài `IConnective` (`bool Evaluate(IReadOnlyList<IProposition>)`),
-  cũng `[Serializable]`.
-- **Component hay asset tự là một mệnh đề**: cài thẳng `IProposition` lên `MonoBehaviour`
-  hay `ScriptableObject` của mình; `External` nhận mọi object cài interface này.
+Người viết mệnh đề lá kế thừa `Proposition`; người viết phép nối cài `IConnective`.
+Mỗi lớp cụ thể phải tự gắn `[Serializable]`, kể cả lớp rỗng đóng một generic, vì
+attribute này không kế thừa. Người muốn nhãn gọn trong ô chọn type gắn thêm
+`[TypeRegistryItem("Tên")]`.
 
-## Luật
+Người muốn component hoặc asset riêng tham gia cây cài thẳng `IProposition` lên
+`MonoBehaviour` hoặc `ScriptableObject`, rồi tham chiếu tới nó bằng `External`.
 
-Những điều không suy ra được từ việc đọc từng file.
+## Bảo toàn dữ liệu đã lưu
 
-### `[Serializable]` phải nằm trên từng lớp cụ thể
+Người đổi tên lớp, namespace hoặc assembly phải chuyển type identity trong scene,
+prefab và asset của project tiêu thụ, gồm cả prefab override, rồi kiểm save/load.
+Đổi nhãn `[TypeRegistryItem]` không đổi type identity. Không thêm attribute migration
+vào pack để giữ tên cũ.
 
-Attribute này không kế thừa. Thiếu nó thì hậu quả tùy chỗ chứa:
+Người nhân bản phần tử managed reference cần kiểm xem hai ô có đang dùng chung một
+instance không. Muốn hai mệnh đề độc lập thì thêm phần tử mới và chọn type riêng;
+xem [luật SerializeReference](https://github.com/riseongamestudio/Serializables/blob/main/Runtime/SerRef/README.md#luật-của-serializereference).
 
-- Sau `[SerializeReference]`: Unity vẫn lưu, nhưng ghi warning mỗi lần serialize.
-- Trong field `[SerializeField]` thường: field đó **không được lưu**, và không có báo gì.
+## Kiểm cấu hình trước khi chạy
 
-Kể cả lớp rỗng chỉ để đóng một generic, kiểu `HasItem : HasItem<ItemId>`.
-
-### Luật chung của `[SerializeReference]`
-
-Mệnh đề được lưu bằng `[SerializeReference]`, nên theo đủ các luật ở
-[SerRef](https://github.com/riseongamestudio/Serializables/blob/v1.0.0/Runtime/SerRef/README.md#luật-của-serializereference):
-
-- Đổi tên lớp, namespace hay assembly là mất dữ liệu đã lưu, trừ khi gắn
-  `[MovedFrom]`. Đổi nhãn `[TypeRegistryItem]` thì thoải mái.
-- Nhân bản một phần tử tạo hai ô chung một instance.
-- Lồng sâu không bị cắt ở 10 tầng.
-
-### Thiếu field bắt buộc thì văng lúc `Evaluate`, cố ý
-
-Không chỗ nào kiểm null. `connective` trống, operand trống, `Not` hay `External`
-trống đều `NullReferenceException` ngay khi được evaluate. `External` trỏ vào object
-không cài `IProposition` cũng vậy, vì `SerObject.Value` trả null. Cố ý để lỗi cấu
-hình lộ ra thay vì âm thầm thành true hay false. `[Required]` chỉ tô đỏ trong
-Inspector, lúc chạy không chặn gì.
-
-### Mệnh đề phải là truy vấn thuần
-
-Các phép nối dừng sớm ([Concretes](Concretes/README.md#dừng-sớm)), nên một mệnh đề
-có thể không được gọi. Mệnh đề không được đổi trạng thái, cũng không được dựa vào
-việc mình được gọi.
+Người dựng cây cần điền đủ connective, operand và nguồn của `Not`/`External`.
+`[Required]` chỉ đánh dấu trong Inspector; cấu hình trống có thể ném
+`NullReferenceException` khi nhánh đó được evaluate. Người viết mệnh đề giữ truy
+vấn thuần và [kiểm đủ nhánh](Concretes/README.md#kiểm-đủ-nhánh-khi-dựng-cây).

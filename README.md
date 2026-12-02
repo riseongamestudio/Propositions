@@ -20,9 +20,10 @@ Package `com.riseon.propositions`, namespace `RiseOn.Propositions`.
 
 | Phụ thuộc | Cách có | Dùng cho |
 |---|---|---|
-| Unity 6000.3 | | Bản đang dùng để phát triển |
+| Unity 6000.3 | Cài qua Unity Hub | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Ô chọn type cho `[SerializeReference]`, `[TypeRegistryItem]`, `[Required]` |
-| [`com.riseon.serializables`](https://github.com/riseongamestudio/Serializables#readme) 1.0.5 | Tự cài theo `package.json` | `SerRef`, `ListSerRef`, `SerObject` |
+| [`com.riseon.serializables`](https://github.com/riseongamestudio/Serializables#readme) 2.0.0 | Tự cài theo `package.json` | `SerRef`, `ListSerRef`, `SerObject` |
+| [`com.riseon.utils`](https://github.com/riseongamestudio/Utils#readme) 3.0.0 | Tự cài qua Serializables | Tiện ích và Editor drawer của Serializables |
 
 "Tự cài" là Package Manager tự lấy theo version từ Unity Registry và các registry khai
 trong manifest, cả khi cài pack bằng git URL. Odin không có trên UPM nên phải cài vào
@@ -33,6 +34,7 @@ project trước. Thiếu Odin thì project báo một lỗi từ `RiseOn.Propos
 **Registry RiseOn** (khuyên dùng): thêm registry RiseOn với scope `com.riseon` vào
 `Packages/manifest.json`, rồi thêm package:
 
+<!-- riseon:self-install -->
 ```json
 {
   "scopedRegistries": [
@@ -47,6 +49,8 @@ project trước. Thiếu Odin thì project báo một lỗi từ `RiseOn.Propos
   }
 }
 ```
+
+<!-- /riseon:self-install -->
 
 **Git URL**: phụ thuộc vẫn lấy theo version từ registry: `com.riseon.utils` và
 `com.riseon.serializables` lấy từ registry RiseOn như ví dụ trên, hoặc cài bằng git URL
@@ -74,7 +78,7 @@ sách mệnh đề), `Not`, `True`, `False`, và `External`.
 
 ## Hướng dẫn nhanh
 
-1. Viết mệnh đề lá đọc trạng thái game:
+1. Tạo file `HasCoins.cs` để viết mệnh đề lá đọc trạng thái game:
 
    ```csharp
    using System;
@@ -83,23 +87,34 @@ sách mệnh đề), `Not`, `True`, `False`, và `External`.
 
    [Serializable, TypeRegistryItem("Has Coins")]
    public class HasCoins : Proposition {
-       public int amount;
-       public override bool Evaluate() => Wallet.Coins >= amount;
+       public int coins;
+       public int requiredCoins = 1;
+
+       public override bool Evaluate() {
+           return coins >= requiredCoins;
+       }
    }
    ```
 
-2. Khai field nhận mệnh đề, dựng cây trong Inspector bằng ô chọn type:
+2. Tạo file `UnlockManager.cs`, gắn component vào object và chọn `Formula` hoặc
+   `Has Coins` cho field trong Inspector:
 
    ```csharp
-   [SerializeReference] private IProposition unlockCondition;
-   [SerializeField] private ListSerRef<IProposition> conditions; // nhiều mệnh đề
+   using RiseOn.Propositions;
+   using UnityEngine;
 
-   if (unlockCondition.Evaluate()) { /* ... */ }
+   public class UnlockManager : MonoBehaviour {
+       [SerializeReference] private IProposition unlockCondition;
+
+       public bool CanUnlock() {
+           return unlockCondition.Evaluate();
+       }
+   }
    ```
 
-3. Mệnh đề dùng chung: tạo `PropositionComp` trong scene hoặc `PropositionSO` (menu
-   *Create → RiseOn → Propositions*), dựng cây trong đó, rồi trỏ tới nó bằng một
-   `External` trong cây khác.
+3. Người cần cây dùng chung tạo `PropositionComp` trong scene hoặc `PropositionSO`
+   qua *Create → RiseOn → Propositions → PropositionSO*, dựng cây trong đó, rồi trỏ
+   tới nó bằng `External` trong cây khác.
 
 Lớp mệnh đề nào cũng phải tự gắn `[Serializable]`, và đổi tên lớp là mất dữ liệu đã
 lưu: xem [luật khi mở rộng](Runtime/README.md).

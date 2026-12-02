@@ -8,7 +8,7 @@ namespace RiseOn.Propositions {
     public class PropositionExternal : Proposition {
         [SerializeField, Required]
         private SerObject<IProposition> source;
-        
+
         public override bool Evaluate() {
             return source.Value.Evaluate();
         }

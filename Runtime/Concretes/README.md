@@ -1,40 +1,20 @@
-# Mệnh đề có sẵn
+# Dựng và dùng chung cây mệnh đề
 
 [← RiseOn.Propositions](../../README.md)
 
-| Mệnh đề | Nhãn trong ô chọn type | Việc |
-|---|---|---|
-| `PropositionFormula` | Formula | Một phép nối (`connective`) áp lên danh sách `operands` |
-| `PropositionNot` | Not | Đảo kết quả của một mệnh đề |
-| `PropositionTrue`, `PropositionFalse` | True, False | Hằng |
-| `PropositionExternal` | External | Lấy kết quả của một `UnityEngine.Object` cài `IProposition`, qua `source` kiểu `SerObject<IProposition>`: thường là `PropositionComp` hay `PropositionSO` |
+## Kiểm đủ nhánh khi dựng cây
 
-## Formula và phép nối
+Người viết mệnh đề lá phải giữ `Evaluate()` là truy vấn thuần: không đổi trạng thái
+và không dựa vào số lần được gọi. Phép nối có thể dừng trước khi gọi hết các operand.
+Người dựng cây cần thử cả nhánh thành công lẫn thất bại để phát hiện operand trống
+ở những nhánh ít chạy.
 
-| Phép nối | Nhãn | Đúng khi |
-|---|---|---|
-| `ConnectiveAnd` | And | Mọi operand đúng |
-| `ConnectiveOr` | Or | Có ít nhất một operand đúng |
-| `ConnectiveAtLeast` | At Least | Ít nhất `count` operand đúng (`count` mặc định 1) |
-| `ConnectiveAtMost` | At Most | Nhiều nhất `count` operand đúng |
+## Chọn nơi lưu cây dùng chung
 
-Danh sách rỗng: `And` đúng, `Or` sai, `AtLeast(0)` đúng, `AtMost` luôn đúng.
+Người dựng nhiều điều kiện trong cùng scene có thể đặt cây vào `PropositionComp`,
+rồi dùng `External` ở các cây cần tham chiếu tới nó. Người muốn dùng cây giữa nhiều
+scene có thể tạo `PropositionSO` qua *Create → RiseOn → Propositions → PropositionSO*.
+Asset dùng chung không thể giữ tham chiếu tới object riêng của một scene.
 
-### Dừng sớm
-
-`And` dừng ở operand sai đầu tiên, `Or` ở operand đúng đầu tiên, `AtLeast` khi đã đủ
-`count`, `AtMost` khi đã vượt `count`. Hai hệ quả:
-
-- Operand phía sau có thể không được evaluate, nên một operand trống chỉ văng lỗi
-  khi tới lượt nó. Test đủ nhánh.
-- Mệnh đề phải là truy vấn thuần: không đổi trạng thái, không dựa vào việc mình
-  được gọi.
-
-## Dùng chung một mệnh đề
-
-| Lớp | Việc |
-|---|---|
-| `PropositionComp` | Component trong scene giữ một mệnh đề bất kỳ |
-| `PropositionSO` | Asset giữ một mệnh đề bất kỳ, tạo từ *Create → RiseOn → Propositions* |
-
-Nối chúng vào cây của chỗ khác bằng `PropositionExternal`.
+Người sửa cây dùng chung cần thử lại mọi chỗ tham chiếu: thay đổi đó tác động tới
+tất cả nơi gọi cây, còn cây lưu inline thuộc từng object chứa nó.

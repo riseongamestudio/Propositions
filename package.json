@@ -9,6 +9,10 @@
     "name": "RiseOn"
   },
   "dependencies": {
-    "com.riseon.serializables": "1.0.5"
+    "com.riseon.serializables": "2.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Propositions.git"
   }
 }

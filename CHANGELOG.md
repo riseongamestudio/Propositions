@@ -4,6 +4,35 @@ Mọi thay đổi đáng kể của `com.riseon.propositions` được ghi ở �
 [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo
 [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [Unreleased]
+
+### Sửa
+
+- Người bảo trì dùng cùng revision tooling cho launcher, lint và release; validator kiểm meta/GUID ở gốc plugin `.androidlib`.
+
+### Đồng bộ chung
+
+- Người bảo trì dùng launcher, checklist và workflow lint/release cùng revision UPM có kiểm SHA/digest. Dev chạy `python tools/riseon.py check` theo CONTRIBUTING; repo nguồn giữ tooling ngoài archive package.
+
+- Người dùng tra repository nguồn từ metadata package và cài đúng version của manifest trong ví dụ README. Người bảo trì kiểm bytes C# trong worktree, Git blob và archive trước khi phát hành; version giữ nguyên tới bước phát hành.
+
+### Sửa
+
+- Người dựng cây dùng trường `count` của At Least và At Most với `MinValue(0)` của
+  Odin; giữ tên field, giá trị đã lưu, API `Evaluate()` và ngữ nghĩa phép nối.
+- Người đọc README con tập trung vào cách tích hợp, kiểm nhánh và chia sẻ cây;
+  bỏ bảng liệt kê lại API. Ví dụ khởi đầu tự có đủ lớp và namespace để biên dịch.
+- Người bảo trì có metadata repository, quy ước bytes C# và lint chung được pin
+  cùng revision để kiểm worktree, Git blob và archive.
+
+### Đổi
+
+- Người nâng package cài Serializables tối thiểu **2.0.0**, kéo Utils tối thiểu
+  **3.0.0** theo dependency của Serializables. Đọc CHANGELOG của hai dependency để
+  chuyển API bị bỏ; code chỉ dùng Propositions không cần đổi lời gọi `Evaluate()`
+  hay dữ liệu cây. Người dùng trực tiếp `[FlattenSingleKey]` bỏ attribute này;
+  người viết Editor tool không tham chiếu hai Odin resolver đã chuyển internal.
+
 ## [2.0.1] - 2026-11-20
 
 ### Đổi
