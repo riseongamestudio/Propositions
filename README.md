@@ -45,7 +45,7 @@ project trước. Thiếu Odin thì project báo một lỗi từ `RiseOn.Propos
     }
   ],
   "dependencies": {
-    "com.riseon.propositions": "2.0.1"
+    "com.riseon.propositions": "2.0.2"
   }
 }
 ```
