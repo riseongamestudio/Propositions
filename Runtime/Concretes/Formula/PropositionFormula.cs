@@ -7,10 +7,13 @@ namespace RiseOn.Propositions {
     [Serializable, TypeRegistryItem("Formula")]
     public class PropositionFormula : Proposition {
         [SerializeReference, Required]
-        private IConnective connective;
+        internal IConnective connective;
 
         [SerializeField, Required]
-        private ListSerRef<IProposition> operands;
+        internal ListSerRef<IProposition> operands;
+
+        public IConnective Connective => connective;
+        public System.Collections.Generic.IReadOnlyList<IProposition> Operands => operands == null ? null : new System.Collections.ObjectModel.ReadOnlyCollection<IProposition>(operands);
 
         public override bool Evaluate() {
             return connective.Evaluate(operands);

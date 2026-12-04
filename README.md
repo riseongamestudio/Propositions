@@ -22,8 +22,8 @@ Package `com.riseon.propositions`, namespace `RiseOn.Propositions`.
 |---|---|---|
 | Unity 6000.3 | Cài qua Unity Hub | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Ô chọn type cho `[SerializeReference]`, `[TypeRegistryItem]`, `[Required]` |
-| [`com.riseon.serializables`](https://github.com/riseongamestudio/Serializables#readme) 2.0.0 | Tự cài theo `package.json` | `SerRef`, `ListSerRef`, `SerObject` |
-| [`com.riseon.utils`](https://github.com/riseongamestudio/Utils#readme) 3.0.0 | Tự cài qua Serializables | Tiện ích và Editor drawer của Serializables |
+| [`com.riseon.serializables`](https://github.com/riseongamestudio/Serializables#readme) 2.1.0 | Tự cài theo `package.json` | `SerRef`, `ListSerRef`, `SerObject` |
+| [`com.riseon.utils`](https://github.com/riseongamestudio/Utils#readme) 4.0.2 | Tự cài qua Serializables | Tiện ích và Editor drawer của Serializables |
 
 "Tự cài" là Package Manager tự lấy theo version từ Unity Registry và các registry khai
 trong manifest, cả khi cài pack bằng git URL. Odin không có trên UPM nên phải cài vào
@@ -45,7 +45,7 @@ project trước. Thiếu Odin thì project báo một lỗi từ `RiseOn.Propos
     }
   ],
   "dependencies": {
-    "com.riseon.propositions": "2.0.2"
+    "com.riseon.propositions": "2.1.0"
   }
 }
 ```
@@ -118,6 +118,31 @@ sách mệnh đề), `Not`, `True`, `False`, và `External`.
 
 Lớp mệnh đề nào cũng phải tự gắn `[Serializable]`, và đổi tên lớp là mất dữ liệu đã
 lưu: xem [luật khi mở rộng](Runtime/README.md).
+
+### Giới hạn loại cho một cây
+
+Dev gắn `[AllowedPropositionTypes(...)]` tại field `[SerializeReference] IProposition`,
+`SerRef<IProposition>` hoặc `ListSerRef<IProposition>` cần giới hạn. Dev truyền concrete
+type hoặc marker interface; policy dùng assignability và áp xuyên mọi Formula/Not.
+Dev khai rõ cả các node cấu trúc muốn dùng, ví dụ:
+
+```csharp
+[SerializeReference, AllowedPropositionTypes(typeof(HasCoins),
+    typeof(PropositionFormula), typeof(PropositionNot),
+    typeof(PropositionTrue), typeof(PropositionFalse), typeof(PropositionExternal))]
+private IProposition condition;
+```
+
+Người dựng cây chọn phép nối `And`/`Or`/`AtLeast`/`AtMost`; policy chỉ giới hạn
+`IProposition`. Inspector báo node cũ sai ngay tại field có policy,
+kèm đường operand/Not, tên và đường asset hoặc ID component khi đi qua External.
+Inspector kiểm cả nội dung External dù chính External không được cho phép;
+việc kiểm không gọi `Evaluate()`, sửa node hay ghi asset dùng chung. Inspector báo
+cycle và dừng duyệt graph; node dùng chung được kiểm một lần trong mỗi root.
+Dev mở holder được chỉ ra để sửa dữ liệu sai theo nhu cầu của từng field sử dụng.
+Field không gắn policy giữ bộ chọn hiện tại; asset dùng chung không nhận policy toàn cục.
+Dev viết node lá tùy chỉnh tự chịu trách nhiệm về dữ liệu bên trong lá; bộ kiểm cây
+đi theo các cạnh Formula, Not, External và hai holder có sẵn của package.
 
 ## Thành phần
 

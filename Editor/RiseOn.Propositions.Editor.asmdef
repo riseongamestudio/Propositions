@@ -1,0 +1,21 @@
+{
+    "name": "RiseOn.Propositions.Editor",
+    "rootNamespace": "RiseOn.Propositions.Editor",
+    "references": [
+        "RiseOn.Propositions",
+        "RiseOn.Serializables"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "ODIN_INSPECTOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

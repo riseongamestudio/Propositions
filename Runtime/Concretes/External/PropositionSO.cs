@@ -8,7 +8,9 @@ namespace RiseOn.Propositions {
     [CreateAssetMenu(menuName = nameof(RiseOn) + "/" + nameof(Propositions) + "/" + nameof(PropositionSO))]
     public class PropositionSO : ScriptableObject, IProposition {
         [SerializeReference, HideLabel]
-        private IProposition proposition;
+        internal IProposition proposition;
+
+        public IProposition Proposition => proposition;
 
         public bool Evaluate() {
             return proposition.Evaluate();

@@ -9,6 +9,8 @@ namespace RiseOn.Propositions {
         [SerializeField, MinValue(0)]
         private int count = 1;
 
+        public int Count => count;
+
         public bool Evaluate(IReadOnlyList<IProposition> operands) {
             var hits = 0;
 

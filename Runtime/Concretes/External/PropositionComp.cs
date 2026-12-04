@@ -8,7 +8,7 @@ namespace RiseOn.Propositions {
     [HideMonoScript]
     public class PropositionComp : MonoBehaviour, IProposition {
         [SerializeReference, HideLabel]
-        private IProposition proposition;
+        internal IProposition proposition;
 
         public bool Evaluate() {
             return proposition.Evaluate();

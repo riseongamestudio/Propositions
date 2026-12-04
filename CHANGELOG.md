@@ -6,6 +6,28 @@ Mọi thay đổi đáng kể của `com.riseon.propositions` được ghi ở �
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-04
+
+### Thêm
+
+- Dev dịch cây sang code dùng accessors chỉ đọc Connective/Operands, Proposition,
+  Source và Count; collection không có setter. Thay đổi additive dự kiến minor
+  2.1.0 cùng bộ lọc type đang ở Unreleased; Evaluate giữ nguyên.
+
+- Dev dùng `AllowedPropositionTypes` tại field gốc để giới hạn concrete type hoặc
+  marker cho cây mệnh đề; bộ chọn kế thừa policy qua Formula/Not, giữ phép nối tự do.
+- Người dựng cây nhận lỗi tại field có policy cho node cũ sai và nội dung External
+  trong PropositionSO/PropositionComp, kèm đường node/holder; kiểm graph dùng chung
+  và cycle không gọi Evaluate hoặc sửa dữ liệu.
+
+### Nâng cấp
+
+- Người nâng package cài Serializables tối thiểu **2.1.0** trước Propositions;
+  dependency này kéo Utils tối thiểu **4.0.2**. Dev chỉ thêm attribute vào field cần
+  giới hạn, khai rõ Formula/Not/True/False/External nếu muốn dùng, rồi sửa node cũ
+  theo thông báo Inspector. Caller Evaluate, tên key serialize và GUID giữ nguyên.
+
+
 ## [2.0.2] - 2026-12-03
 
 ### Sửa

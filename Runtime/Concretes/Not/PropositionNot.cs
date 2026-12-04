@@ -6,7 +6,9 @@ namespace RiseOn.Propositions {
     [Serializable, TypeRegistryItem("Not")]
     public class PropositionNot : Proposition {
         [SerializeReference, Required]
-        private IProposition proposition;
+        internal IProposition proposition;
+
+        public IProposition Proposition => proposition;
 
         public override bool Evaluate() {
             return !proposition.Evaluate();
