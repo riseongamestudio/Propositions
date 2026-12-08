@@ -51,6 +51,7 @@ def main():
         'com.unity.modules.imgui': '1.0.0',
         'com.unity.modules.uielements': '1.0.0',
         'com.unity.nuget.newtonsoft-json': '3.2.1',
+        'com.unity.mathematics': '1.3.2',
     }}
     (packages / 'manifest.json').write_bytes(json.dumps(manifest, indent=2).encode())
     methods = ['Run', 'RunPicker', 'CompilePlayers'] if args.player else ['Run', 'RunPicker']
