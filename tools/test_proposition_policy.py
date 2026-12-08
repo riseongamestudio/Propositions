@@ -35,6 +35,8 @@ def main():
     assembly['references'].append('RiseOn.Utils.Editor')
     asmdef.write_bytes(json.dumps(assembly, indent=4).encode())
     assets = project / 'Assets'
+    (assets / 'Editor').mkdir(parents=True, exist_ok=True)
+    shutil.copy2(repo / 'tools/fixtures~/TransientPickerFixture.cs', assets / 'Editor/TransientPickerFixture.cs')
     settings = project / 'ProjectSettings'
     packages = project / 'Packages'
     for folder in (assets, settings, packages):
