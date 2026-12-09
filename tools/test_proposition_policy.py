@@ -1,5 +1,6 @@
 """Run Propositions and Serializables policy fixtures with Odin in a temporary project."""
 from pathlib import Path
+import sys
 import argparse
 import json
 import shutil
@@ -15,7 +16,10 @@ def main():
     parser.add_argument('--utils', required=True, type=Path, help='Local Utils/Core package')
     parser.add_argument('--serializables', required=True, type=Path)
     parser.add_argument('--player', action='store_true')
+    parser.add_argument('--tooling', type=Path, required=True, help='Verified pinned UPM checkout or bundle')
     args = parser.parse_args()
+    sys.path.insert(0, str(args.tooling.resolve() / 'tools'))
+    from riseon.unity_process import run_unity
     output = args.workdir.resolve()
     if not output.is_relative_to(Path('D:/Temp').resolve()):
         parser.error('--workdir must be under D:/Temp')
@@ -31,6 +35,8 @@ def main():
     assembly['references'].append('RiseOn.Utils.Editor')
     asmdef.write_bytes(json.dumps(assembly, indent=4).encode())
     assets = project / 'Assets'
+    (assets / 'Editor').mkdir(parents=True, exist_ok=True)
+    shutil.copy2(repo / 'tools/fixtures~/TransientPickerFixture.cs', assets / 'Editor/TransientPickerFixture.cs')
     settings = project / 'ProjectSettings'
     packages = project / 'Packages'
     for folder in (assets, settings, packages):
@@ -47,6 +53,7 @@ def main():
         'com.unity.modules.imgui': '1.0.0',
         'com.unity.modules.uielements': '1.0.0',
         'com.unity.nuget.newtonsoft-json': '3.2.1',
+        'com.unity.mathematics': '1.3.2',
     }}
     (packages / 'manifest.json').write_bytes(json.dumps(manifest, indent=2).encode())
     methods = ['Run', 'RunPicker', 'CompilePlayers'] if args.player else ['Run', 'RunPicker']
@@ -56,8 +63,10 @@ def main():
                    'RiseOn.Propositions.Editor.PropositionPolicyProbe.' + method]
         started = time.monotonic()
         try:
-            result = subprocess.run(command, timeout=300)
-            receipt = {'command': command, 'exit': result.returncode, 'seconds': round(time.monotonic() - started, 2)}
+            flags = command[1:]
+            index = flags.index('-logFile'); log = Path(flags[index + 1]); del flags[index:index + 2]
+            code = run_unity(args.unity, flags, log, 300, cwd=project)
+            receipt = {'command': command, 'exit': code, 'seconds': round(time.monotonic() - started, 2)}
         except subprocess.TimeoutExpired:
             receipt = {'command': command, 'timeout': 300}
         (output / (method + '-command.json')).write_bytes(json.dumps(receipt, indent=2).encode())
