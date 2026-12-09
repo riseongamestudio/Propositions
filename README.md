@@ -22,7 +22,7 @@ Package `com.riseon.propositions`, namespace `RiseOn.Propositions`.
 |---|---|---|
 | Unity 6000.3 | Cài qua Unity Hub | Bản đang dùng để phát triển |
 | [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Ô chọn type cho `[SerializeReference]`, `[TypeRegistryItem]`, `[Required]` |
-| [`com.riseon.serializables`](https://github.com/riseongamestudio/Serializables#readme) 3.0.0 | Tự cài theo `package.json` | `SerRef`, `ListSerRef`, `SerObject` |
+| [`com.riseon.serializables`](https://github.com/riseongamestudio/Serializables#readme) 3.0.1 | Tự cài theo `package.json` | `SerRef`, `ListSerRef`, `SerObject` |
 
 "Tự cài" là Package Manager tự lấy theo version từ Unity Registry và các registry khai
 trong manifest, cả khi cài pack bằng git URL. Odin không có trên UPM nên phải cài vào
@@ -44,7 +44,7 @@ project trước. Thiếu Odin thì project báo một lỗi từ `RiseOn.Propos
     }
   ],
   "dependencies": {
-    "com.riseon.propositions": "2.1.1"
+    "com.riseon.propositions": "2.1.2"
   }
 }
 ```

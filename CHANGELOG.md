@@ -6,9 +6,13 @@ Mọi thay đổi đáng kể của `com.riseon.propositions` được ghi ở �
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-09
+
+- Dev cài Serializables tối thiểu 3.0.1; heading lịch sử xác nhận bản đã phát hành.
+
 ## [2.1.1] - 2026-12-07
 
-### 2.1.1 (đề xuất)
+### 2.1.1
 
 - Dev cài dependency tối thiểu đã kiểm cùng pack: `com.riseon.serializables` 3.0.0.
 - Người bảo trì giữ `.meta` của tooling ngoài Git theo PackageTemplate; metadata của asset trong package vẫn được theo dõi.
